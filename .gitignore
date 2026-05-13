@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js
+web/.next/
+web/out/
+
+# Env & secrets (use .env.example)
+.env
+.env.local
+.env.*.local
+backend/.env
+web/.env.local
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+
+# Vercel / IDE
+.vercel
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Build / cache
+*.tsbuildinfo
+.next/trace

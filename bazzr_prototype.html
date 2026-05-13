@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAZZR — Mysore's Fashion Discovery Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black: #0E0E0E;
+    --white: #F7F5F0;
+    --accent: #C8FF00;
+    --accent2: #FF5C28;
+    --mid: #888580;
+    --card-bg: #1A1A1A;
+    --border: rgba(255,255,255,0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  
+  /* NAV */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: rgba(14,14,14,0.92); backdrop-filter: blur(12px); z-index: 100; }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--mid); text-decoration: none; font-size: 0.9rem; font-weight: 400; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { background: var(--accent); color: var(--black); border: none; padding: 0.55rem 1.3rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: opacity 0.2s; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero { padding: 5rem 2rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .hero-eyebrow { font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); font-weight: 500; margin-bottom: 1.2rem; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; margin-bottom: 1.5rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 1.05rem; color: var(--mid); line-height: 1.7; max-width: 520px; margin-bottom: 2.5rem; font-weight: 300; }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 3.5rem; }
+  .btn-primary { background: var(--accent); color: var(--black); border: none; padding: 0.8rem 2rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: opacity 0.2s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--border); padding: 0.8rem 2rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-weight: 400; font-size: 0.95rem; cursor: pointer; transition: border-color 0.2s; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.3); }
+
+  /* SEARCH BAR */
+  .search-bar { display: flex; align-items: center; gap: 0; background: #1A1A1A; border: 1px solid var(--border); border-radius: 2rem; padding: 0.35rem 0.35rem 0.35rem 1.2rem; max-width: 540px; margin-bottom: 3rem; }
+  .search-bar input { background: none; border: none; outline: none; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; flex: 1; }
+  .search-bar input::placeholder { color: var(--mid); }
+  .search-bar button { background: var(--accent); border: none; color: var(--black); padding: 0.6rem 1.2rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+
+  /* CATEGORY PILLS */
+  .categories { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .cat-pill { background: #1A1A1A; border: 1px solid var(--border); color: var(--mid); padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; }
+  .cat-pill:hover, .cat-pill.active { background: var(--accent); color: var(--black); border-color: var(--accent); font-weight: 500; }
+
+  /* SECTION HEADER */
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1.5rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+  .section-link { font-size: 0.82rem; color: var(--mid); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* STORE CARDS */
+  .stores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 3rem; }
+  .store-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.2s; }
+  .store-card:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  .store-thumb { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .store-info { padding: 1rem; }
+  .store-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .store-meta { font-size: 0.78rem; color: var(--mid); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; }
+  .store-tag { background: rgba(200,255,0,0.12); color: var(--accent); font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 1rem; font-weight: 500; }
+  .offer-badge { background: rgba(255,92,40,0.15); color: var(--accent2); font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 1rem; font-weight: 500; border: 1px solid rgba(255,92,40,0.3); display: inline-block; margin-top: 0.4rem; }
+
+  /* OFFER BANNERS */
+  .banners-row { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; margin-bottom: 3rem; scrollbar-width: none; }
+  .banners-row::-webkit-scrollbar { display: none; }
+  .banner-card { min-width: 280px; height: 140px; border-radius: 14px; display: flex; flex-direction: column; justify-content: flex-end; padding: 1.2rem; flex-shrink: 0; cursor: pointer; position: relative; overflow: hidden; }
+  .banner-card::before { content: ''; position: absolute; inset: 0; }
+  .b1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+  .b2 { background: linear-gradient(135deg, #1a0a00 0%, #3d1100 50%, #7a2200 100%); }
+  .b3 { background: linear-gradient(135deg, #001a0a 0%, #003d1a 50%, #006b2e 100%); }
+  .banner-store { font-size: 0.7rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.3rem; }
+  .banner-offer { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
+  .banner-desc { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem; }
+
+  /* STORE DETAIL OVERLAY */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: flex-end; }
+  .overlay.open { display: flex; }
+  .drawer { background: #141414; border-radius: 24px 24px 0 0; width: 100%; max-width: 680px; margin: 0 auto; max-height: 90vh; overflow-y: auto; padding: 2rem; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .drawer-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; }
+  .drawer-close { background: #2a2a2a; border: none; color: var(--white); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+  .store-avatar { width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 0.8rem; }
+  .drawer h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+  .drawer-sub { font-size: 0.85rem; color: var(--mid); margin-bottom: 1.5rem; }
+  .offers-list { margin-bottom: 1.5rem; }
+  .offer-row { background: #1E1E1E; border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.6rem; display: flex; align-items: center; justify-content: space-between; }
+  .offer-row-label { font-size: 0.85rem; font-weight: 500; }
+  .offer-row-value { font-size: 0.82rem; color: var(--accent2); font-weight: 600; }
+  .catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1.5rem; }
+  .catalog-item { aspect-ratio: 1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2rem; cursor: pointer; transition: opacity 0.2s; }
+  .catalog-item:hover { opacity: 0.8; }
+  .action-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .action-btn { flex: 1; min-width: 140px; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--border); background: #1E1E1E; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .action-btn:hover { background: #2a2a2a; border-color: rgba(255,255,255,0.2); }
+  .action-btn.primary { background: var(--accent); color: var(--black); border-color: var(--accent); }
+  .action-btn.primary:hover { opacity: 0.88; }
+
+  /* ALERT TOAST */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--accent); color: var(--black); padding: 0.75rem 1.5rem; border-radius: 2rem; font-weight: 600; font-size: 0.9rem; z-index: 999; transition: transform 0.3s ease; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--mid); font-size: 0.8rem; margin-top: 2rem; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .tab { padding: 0.6rem 1.2rem; font-size: 0.85rem; cursor: pointer; color: var(--mid); border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tab.active { color: var(--white); border-bottom-color: var(--accent); font-weight: 500; }
+
+  .section-wrap { max-width: 1100px; margin: 0 auto; padding: 0 2rem 3rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">BAZZR</div>
+  <ul class="nav-links">
+    <li><a href="#discover">Discover</a></li>
+    <li><a href="#stores">Stores</a></li>
+    <li><a href="#offers">Offers</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showToast('Store login — coming soon!')">For Stores →</button>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">Mysore's fashion discovery platform</p>
+  <h1>Every store.<br>One <span>window</span>.</h1>
+  <p class="hero-sub">Discover what's new, on offer, and worth visiting — across every boutique, ethnic store, and streetwear spot in the city.</p>
+  
+  <div class="search-bar">
+    <input type="text" placeholder="Search streetwear, ethnic, kurtis, bags…" id="searchInput" onkeydown="handleSearch(event)">
+    <button onclick="triggerSearch()">Search</button>
+  </div>
+
+  <div class="categories" id="categories">
+    <div class="cat-pill active" onclick="filterCat(this, 'All')">All</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Streetwear')">Streetwear</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Ethnic')">Ethnic</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Fusion')">Fusion</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Formals')">Formals</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Accessories')">Accessories</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Denim')">Denim</div>
+    <div class="cat-pill" onclick="filterCat(this, 'Bags')">Bags &amp; Footwear</div>
+  </div>
+</div>
+
+<div class="section-wrap" id="offers">
+  <div class="section-header">
+    <span class="section-title">Live offers</span>
+    <span class="section-link">See all →</span>
+  </div>
+  <div class="banners-row">
+    <div class="banner-card b1" onclick="openStore('bacha')">
+      <div class="banner-store">Bacha Pride — Ethnic</div>
+      <div class="banner-offer">30% off above ₹30,000</div>
+      <div class="banner-desc">Eid Collection — Limited period</div>
+    </div>
+    <div class="banner-card b2" onclick="openStore('wynntribe')">
+      <div class="banner-store">WynnTribe — Streetwear</div>
+      <div class="banner-offer">Graphic Tees ₹450</div>
+      <div class="banner-desc">Drop 01 — 10 designs, DM to order</div>
+    </div>
+    <div class="banner-card b3" onclick="showToast('Store coming soon to BAZZR!')">
+      <div class="banner-store">Clearance — Multi-store</div>
+      <div class="banner-offer">Up to 60% off</div>
+      <div class="banner-desc">End of season across 4 stores</div>
+    </div>
+    <div class="banner-card" style="background: linear-gradient(135deg, #1a001a 0%, #3d0038 100%);" onclick="showToast('Store coming soon to BAZZR!')">
+      <div class="banner-store">Zara Heritage — Fusion</div>
+      <div class="banner-offer">Buy 2 Get 1 Free</div>
+      <div class="banner-desc">On selected kurta sets</div>
+    </div>
+  </div>
+</div>
+
+<div class="section-wrap" id="stores" style="padding-top: 0;">
+  <div class="section-header">
+    <span class="section-title">Stores near you</span>
+    <span class="section-link" onclick="showToast('More stores joining soon!')">View all stores →</span>
+  </div>
+  <div class="stores-grid" id="storesGrid">
+    <div class="store-card" data-cat="Ethnic" onclick="openStore('bacha')">
+      <div class="store-thumb" style="background: #1A0A2E;">🥻</div>
+      <div class="store-info">
+        <div class="store-name">Bacha Pride</div>
+        <div class="store-meta"><span>📍 Saraswathipuram</span> <span class="store-tag">Ethnic</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Lehengas · Sarees · Kurtas</div>
+        <div class="offer-badge">Eid Sale — 30% off ₹30K+</div>
+      </div>
+    </div>
+    <div class="store-card" data-cat="Streetwear" onclick="openStore('wynntribe')">
+      <div class="store-thumb" style="background: #0A0A1A;">👕</div>
+      <div class="store-info">
+        <div class="store-name">WynnTribe</div>
+        <div class="store-meta"><span>📍 Jayanagar</span> <span class="store-tag">Streetwear</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Graphic Tees · Drops · Limited</div>
+        <div class="offer-badge">Drop 01 — Tees from ₹450</div>
+      </div>
+    </div>
+    <div class="store-card" data-cat="Fusion" onclick="showToast('Full catalog launching next week!')">
+      <div class="store-thumb" style="background: #1A0A00;">🧣</div>
+      <div class="store-info">
+        <div class="store-name">The Label Room</div>
+        <div class="store-meta"><span>📍 Gokulam</span> <span class="store-tag">Fusion</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Indo-western · Coords · Sets</div>
+        <div class="offer-badge">New arrivals this week</div>
+      </div>
+    </div>
+    <div class="store-card" data-cat="Accessories" onclick="showToast('Catalog uploading — check back soon!')">
+      <div class="store-thumb" style="background: #001A0A;">👜</div>
+      <div class="store-info">
+        <div class="store-name">Roop Collections</div>
+        <div class="store-meta"><span>📍 VV Mohalla</span> <span class="store-tag">Accessories</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Bags · Jewellery · Dupattas</div>
+        <div class="offer-badge">Clearance — up to 50% off</div>
+      </div>
+    </div>
+    <div class="store-card" data-cat="Denim" onclick="showToast('Coming soon on BAZZR!')">
+      <div class="store-thumb" style="background: #001030;">👖</div>
+      <div class="store-info">
+        <div class="store-name">Indigo Theory</div>
+        <div class="store-meta"><span>📍 Nazarbad</span> <span class="store-tag">Denim</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Jeans · Jackets · Cargo</div>
+        <div class="offer-badge">Opening on BAZZR soon</div>
+      </div>
+    </div>
+    <div class="store-card" data-cat="Formals" onclick="showToast('Coming soon on BAZZR!')">
+      <div class="store-thumb" style="background: #0A1A0A;">👔</div>
+      <div class="store-info">
+        <div class="store-name">Prestige Threads</div>
+        <div class="store-meta"><span>📍 Lakshmipuram</span> <span class="store-tag">Formals</span></div>
+        <div style="font-size: 0.78rem; color: var(--mid);">Blazers · Shirts · Trousers</div>
+        <div class="offer-badge">Corporate sets from ₹2,999</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STORE DETAIL DRAWER: BACHA PRIDE -->
+<div class="overlay" id="overlay-bacha" onclick="closeStore('bacha')">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="drawer-header">
+      <div>
+        <div class="store-avatar" style="background: #1A0A2E;">🥻</div>
+        <h2>Bacha Pride</h2>
+        <p class="drawer-sub">📍 Saraswathipuram, Mysore &nbsp;·&nbsp; Ethnic &amp; Traditional Wear</p>
+      </div>
+      <button class="drawer-close" onclick="closeStore('bacha')">✕</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this, 'bacha-offers')">Offers</div>
+      <div class="tab" onclick="switchTab(this, 'bacha-catalog')">Catalog</div>
+    </div>
+    <div id="bacha-offers">
+      <div class="offers-list">
+        <div class="offer-row"><span class="offer-row-label">Spend ₹10,000 or more</span><span class="offer-row-value">₹1,000 off</span></div>
+        <div class="offer-row"><span class="offer-row-label">Spend ₹30,000 or more</span><span class="offer-row-value">30% off</span></div>
+        <div class="offer-row"><span class="offer-row-label">Eid Special Lehengas</span><span class="offer-row-value">New collection in</span></div>
+        <div class="offer-row"><span class="offer-row-label">Clearance — old season sarees</span><span class="offer-row-value">Upto 50% off</span></div>
+      </div>
+      <div class="action-buttons">
+        <button class="action-btn primary" onclick="handleAction('visiting', 'Bacha Pride')">I\'m visiting the store</button>
+        <button class="action-btn" onclick="handleAction('interested', 'Bacha Pride')">Save this store</button>
+        <button class="action-btn" onclick="handleAction('alert', 'Bacha Pride')">Alert me on new offers</button>
+      </div>
+    </div>
+    <div id="bacha-catalog" style="display:none;">
+      <div class="catalog-grid">
+        <div class="catalog-item" style="background:#2A1A3E;" onclick="showToast('Lehenga — ₹8,500')">🥻</div>
+        <div class="catalog-item" style="background:#1A2A3E;" onclick="showToast('Saree — ₹4,200')">👘</div>
+        <div class="catalog-item" style="background:#3E1A1A;" onclick="showToast('Kurta Set — ₹2,800')">👗</div>
+        <div class="catalog-item" style="background:#1A3E1A;" onclick="showToast('Dupatta — ₹1,100')">🧣</div>
+        <div class="catalog-item" style="background:#3E2A1A;" onclick="showToast('Anarkali — ₹6,500')">👒</div>
+        <div class="catalog-item" style="background:#1A1A3E;" onclick="showToast('Palazzo Set — ₹3,300')">👚</div>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--mid); text-align: center; margin-top: 0.5rem;">Tap any item to see price · Full catalog in-store</p>
+    </div>
+  </div>
+</div>
+
+<!-- STORE DETAIL DRAWER: WYNNTRIBE -->
+<div class="overlay" id="overlay-wynntribe" onclick="closeStore('wynntribe')">
+  <div class="drawer" onclick="event.stopPropagation()">
+    <div class="drawer-header">
+      <div>
+        <div class="store-avatar" style="background: #0A0A1A;">👕</div>
+        <h2>WynnTribe</h2>
+        <p class="drawer-sub">📍 Jayanagar, Mysore &nbsp;·&nbsp; Streetwear &amp; Limited Drops</p>
+      </div>
+      <button class="drawer-close" onclick="closeStore('wynntribe')">✕</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this, 'wynn-offers')">Offers</div>
+      <div class="tab" onclick="switchTab(this, 'wynn-catalog')">Catalog</div>
+    </div>
+    <div id="wynn-offers">
+      <div class="offers-list">
+        <div class="offer-row"><span class="offer-row-label">Drop 01 — Graphic Tees</span><span class="offer-row-value">₹450–₹500</span></div>
+        <div class="offer-row"><span class="offer-row-label">Buy any 3 tees</span><span class="offer-row-value">₹100 off total</span></div>
+        <div class="offer-row"><span class="offer-row-label">Drop 02 — Coming soon</span><span class="offer-row-value">Set an alert →</span></div>
+      </div>
+      <div class="action-buttons">
+        <button class="action-btn primary" onclick="handleAction('order', 'WynnTribe')">DM to order now</button>
+        <button class="action-btn" onclick="handleAction('alert', 'WynnTribe')">Alert me on Drop 02</button>
+        <button class="action-btn" onclick="handleAction('visiting', 'WynnTribe')">I\'m visiting the store</button>
+      </div>
+    </div>
+    <div id="wynn-catalog" style="display:none;">
+      <div class="catalog-grid">
+        <div class="catalog-item" style="background:#0A0A2E;" onclick="showToast('Black Graphic Tee — ₹450')">🖤</div>
+        <div class="catalog-item" style="background:#2E0A0A;" onclick="showToast('Oversized White Drop — ₹500')">⬜</div>
+        <div class="catalog-item" style="background:#0A2E0A;" onclick="showToast('Vintage Print — ₹480')">🟢</div>
+        <div class="catalog-item" style="background:#2E2E0A;" onclick="showToast('Acid Wash — ₹500')">🟡</div>
+        <div class="catalog-item" style="background:#1A0A2E;" onclick="showToast('Typography Tee — ₹450')">🟣</div>
+        <div class="catalog-item" style="background:#0A1A2E;" onclick="showToast('Collab Drop — ₹500')">🔵</div>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--mid); text-align: center; margin-top: 0.5rem;">10 designs available · DM @vintribe to order</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <p style="margin-bottom: 0.3rem;"><span style="color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700;">BAZZR</span> — Prototype v1 · Mysore's fashion discovery platform</p>
+  <p>Made by Serenviya Technologies Pvt Ltd · For store partnership enquiries, contact us.</p>
+</footer>
+
+<script>
+  function openStore(id) {
+    document.getElementById('overlay-' + id).style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeStore(id) {
+    document.getElementById('overlay-' + id).style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  function switchTab(el, tabId) {
+    const drawer = el.closest('.drawer');
+    drawer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const parentDrawer = el.closest('.drawer');
+    const allPanels = parentDrawer.querySelectorAll('[id]');
+    allPanels.forEach(p => {
+      if (p.id.includes('-offers') || p.id.includes('-catalog')) p.style.display = 'none';
+    });
+    document.getElementById(tabId).style.display = 'block';
+  }
+  function filterCat(el, cat) {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    const cards = document.querySelectorAll('.store-card');
+    cards.forEach(card => {
+      if (cat === 'All' || card.dataset.cat === cat) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+  function handleSearch(e) { if (e.key === 'Enter') triggerSearch(); }
+  function triggerSearch() {
+    const val = document.getElementById('searchInput').value.trim();
+    if (val) showToast('Searching for "' + val + '" — full search in MVP!');
+  }
+  function handleAction(type, store) {
+    const msgs = {
+      visiting: '✓ ' + store + ' noted you\'re visiting!',
+      interested: '❤ ' + store + ' saved to your wishlist',
+      alert: '🔔 You\'ll be alerted on new offers from ' + store,
+      order: '💬 Opening DM to order from ' + store
+    };
+    showToast(msgs[type] || 'Done!');
+  }
+  let toastTimeout;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>

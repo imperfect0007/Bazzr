@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAZZR — Store Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #F4F1EB;
+  --white: #FFFFFF;
+  --black: #1A1714;
+  --mid: #7A756E;
+  --border: #E2DDD6;
+  --accent: #2A5C45;
+  --accent-light: #EAF3EE;
+  --accent2: #D4622A;
+  --accent2-light: #FBF0EB;
+  --warn: #B5860D;
+  --warn-light: #FEF7E6;
+  --sidebar-w: 220px;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--black); font-family: 'Plus Jakarta Sans', sans-serif; min-height: 100vh; display: flex; font-size: 14px; }
+
+/* SIDEBAR */
+.sidebar { width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 50; }
+.sidebar-logo { padding: 1.4rem 1.4rem 1rem; border-bottom: 1px solid var(--border); }
+.logo-mark { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
+.logo-sub { font-size: 0.68rem; color: var(--mid); font-weight: 400; margin-top: 0.15rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.store-badge { margin: 0.9rem 1.1rem; background: var(--accent-light); border-radius: 10px; padding: 0.6rem 0.8rem; }
+.store-badge-name { font-weight: 600; font-size: 0.82rem; color: var(--accent); }
+.store-badge-tag { font-size: 0.7rem; color: #5A8A72; margin-top: 0.15rem; }
+.trial-banner { margin: 0 1.1rem 0.6rem; background: var(--warn-light); border: 1px solid #EDD89A; border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.7rem; color: var(--warn); font-weight: 500; line-height: 1.4; }
+.nav-section { padding: 0.6rem 0; }
+.nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mid); padding: 0.4rem 1.4rem; font-weight: 500; }
+.nav-item { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 1.4rem; cursor: pointer; border-radius: 0; transition: background 0.15s; color: var(--mid); font-size: 0.83rem; font-weight: 400; }
+.nav-item:hover { background: var(--bg); color: var(--black); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; border-right: 2px solid var(--accent); }
+.nav-icon { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+.nav-item.active .nav-icon { opacity: 1; }
+.sidebar-footer { margin-top: auto; padding: 1rem 1.1rem; border-top: 1px solid var(--border); }
+.plan-chip { display: inline-flex; align-items: center; gap: 0.4rem; background: var(--bg); border: 1px solid var(--border); border-radius: 2rem; padding: 0.3rem 0.7rem; font-size: 0.72rem; color: var(--mid); cursor: pointer; transition: all 0.2s; }
+.plan-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); padding: 0.9rem 2rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+.topbar-title { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+.topbar-actions { display: flex; gap: 0.75rem; align-items: center; }
+.btn { padding: 0.5rem 1.1rem; border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--mid); }
+.btn-outline:hover { border-color: var(--black); color: var(--black); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { opacity: 0.88; }
+.btn-danger { background: var(--accent2); color: white; font-size: 0.78rem; padding: 0.45rem 1rem; }
+
+/* PAGE CONTENT */
+.page { padding: 1.8rem 2rem; display: none; }
+.page.active { display: block; }
+
+/* STAT CARDS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.8rem; }
+.stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+.stat-label { font-size: 0.72rem; color: var(--mid); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; margin-bottom: 0.5rem; }
+.stat-value { font-family: 'Fraunces', serif; font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1; margin-bottom: 0.3rem; }
+.stat-change { font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+.stat-change.down { color: var(--accent2); }
+.stat-card.highlight { background: var(--accent); border-color: var(--accent); }
+.stat-card.highlight .stat-label { color: rgba(255,255,255,0.65); }
+.stat-card.highlight .stat-value { color: white; }
+.stat-card.highlight .stat-change { color: rgba(255,255,255,0.8); }
+
+/* INTENT FEED */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.8rem; }
+.card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; }
+.card-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+.card-title-link { font-weight: 400; font-size: 0.75rem; color: var(--accent); cursor: pointer; }
+.intent-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.intent-item:last-child { border-bottom: none; }
+.intent-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 0.6rem; flex-shrink: 0; }
+.intent-dot.save { background: #5B9BD5; }
+.intent-dot.alert { background: var(--warn); }
+.intent-text { font-size: 0.8rem; color: var(--black); flex: 1; }
+.intent-time { font-size: 0.7rem; color: var(--mid); }
+.intent-type { font-size: 0.68rem; padding: 0.15rem 0.5rem; border-radius: 1rem; font-weight: 500; }
+.it-visit { background: var(--accent-light); color: var(--accent); }
+.it-save { background: #EBF3FC; color: #2A6BAD; }
+.it-alert { background: var(--warn-light); color: var(--warn); }
+
+/* OFFER MANAGEMENT */
+.offers-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.2rem; }
+.offer-row { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.offer-info { flex: 1; }
+.offer-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.2rem; }
+.offer-meta { font-size: 0.75rem; color: var(--mid); }
+.offer-badge-status { font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 1rem; font-weight: 600; }
+.ob-live { background: var(--accent-light); color: var(--accent); }
+.ob-exp { background: #F0F0F0; color: var(--mid); }
+.offer-actions { display: flex; gap: 0.5rem; }
+.icon-btn { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.55rem; cursor: pointer; font-size: 0.75rem; color: var(--mid); transition: all 0.15s; }
+.icon-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* CATALOG */
+.catalog-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.catalog-grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.8rem; margin-bottom: 1.5rem; }
+.catalog-thumb { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.15s; position: relative; overflow: hidden; }
+.catalog-thumb:hover { border-color: var(--accent); }
+.catalog-thumb .thumb-emoji { font-size: 2.5rem; }
+.catalog-thumb .thumb-label { font-size: 0.65rem; color: var(--mid); margin-top: 0.35rem; text-align: center; padding: 0 0.3rem; }
+.catalog-thumb .thumb-price { font-size: 0.7rem; font-weight: 600; color: var(--accent); margin-top: 0.15rem; }
+.upload-thumb { border-style: dashed; border-color: var(--border); cursor: pointer; }
+.upload-thumb:hover { border-color: var(--accent); background: var(--accent-light); }
+.upload-icon { font-size: 1.5rem; color: var(--mid); }
+.upload-label { font-size: 0.7rem; color: var(--mid); margin-top: 0.3rem; }
+.sku-count { font-size: 0.75rem; color: var(--mid); }
+.sku-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 0.3rem; }
+.sku-bar-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+
+/* DROP CALENDAR */
+.drop-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+.drop-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.drop-name { font-weight: 700; font-size: 0.95rem; font-family: 'Fraunces', serif; margin-bottom: 0.2rem; }
+.drop-date-badge { background: var(--accent); color: white; border-radius: 8px; padding: 0.35rem 0.8rem; font-size: 0.72rem; font-weight: 600; }
+.drop-desc { font-size: 0.78rem; color: var(--mid); margin: 0.5rem 0 0.8rem; line-height: 1.5; }
+.countdown { display: flex; gap: 0.8rem; }
+.count-block { text-align: center; }
+.count-num { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.count-unit { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mid); margin-top: 0.15rem; }
+
+/* NOTIFICATIONS PANEL */
+.notif-compose { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1.2rem; }
+.notif-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; color: var(--black); resize: vertical; min-height: 90px; outline: none; transition: border-color 0.15s; margin: 0.8rem 0; }
+.notif-textarea:focus { border-color: var(--accent); }
+.notif-meta { display: flex; align-items: center; justify-content: space-between; }
+.notif-reach { font-size: 0.75rem; color: var(--mid); }
+.notif-reach strong { color: var(--accent); }
+.notif-history { display: flex; flex-direction: column; gap: 0.6rem; }
+.notif-sent { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem 1rem; font-size: 0.8rem; }
+.notif-sent-msg { font-weight: 500; margin-bottom: 0.25rem; }
+.notif-sent-meta { font-size: 0.7rem; color: var(--mid); }
+
+/* SETTINGS */
+.settings-form { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; max-width: 560px; }
+.form-group { margin-bottom: 1.1rem; }
+.form-label { font-size: 0.75rem; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; display: block; }
+.form-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.85rem; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.83rem; color: var(--black); outline: none; transition: border-color 0.15s; }
+.form-input:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.category-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.3rem; }
+.cat-tag { background: var(--accent-light); color: var(--accent); border-radius: 2rem; padding: 0.25rem 0.75rem; font-size: 0.72rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
+.cat-tag:hover { border-color: var(--accent); }
+.save-row { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+
+/* MODAL OVERLAY */
+.modal-wrap { display: none; position: fixed; inset: 0; background: rgba(26,23,20,0.5); z-index: 200; align-items: center; justify-content: center; }
+.modal-wrap.open { display: flex; }
+.modal { background: var(--white); border-radius: 16px; padding: 1.6rem; width: 480px; max-width: 95vw; animation: popIn 0.2s ease; }
+@keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal h3 { font-family: 'Fraunces', serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+.modal-sub { font-size: 0.8rem; color: var(--mid); margin-bottom: 1.2rem; }
+.modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.3rem; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--black); color: white; padding: 0.7rem 1.2rem; border-radius: 8px; font-size: 0.82rem; font-weight: 500; z-index: 999; transform: translateY(60px); opacity: 0; transition: all 0.25s; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ONBOARDING FLOW */
+.onboard-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 2rem; }
+.onboard-card { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; width: 480px; max-width: 100%; }
+.onboard-logo { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
+.onboard-step { font-size: 0.72rem; color: var(--mid); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.5rem; }
+.onboard-title { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 600; margin-bottom: 0.4rem; letter-spacing: -0.01em; }
+.onboard-desc { font-size: 0.85rem; color: var(--mid); line-height: 1.6; margin-bottom: 1.8rem; }
+.step-dots { display: flex; gap: 0.4rem; margin-bottom: 1.8rem; }
+.step-dot { width: 24px; height: 4px; border-radius: 2px; background: var(--border); }
+.step-dot.done { background: var(--accent); }
+.step-dot.active { background: var(--accent); width: 36px; }
+.free-highlight { background: var(--accent-light); border: 1px solid #B8D9CA; border-radius: 10px; padding: 0.9rem 1.1rem; margin: 1rem 0 1.4rem; }
+.free-highlight-title { font-weight: 700; color: var(--accent); font-size: 0.88rem; margin-bottom: 0.25rem; }
+.free-highlight-desc { font-size: 0.78rem; color: #5A8A72; line-height: 1.5; }
+.onboard-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+
+/* SECTION WITHIN PAGE */
+.section-title { font-family: 'Fraunces', serif; font-size: 1rem; font-weight: 600; margin-bottom: 1rem; letter-spacing: -0.01em; }
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--mid); }
+.empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty-text { font-size: 0.85rem; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING SCREENS -->
+<div id="onboardFlow" style="width:100%; min-height:100vh; background:var(--bg);">
+  <div class="onboard-wrap">
+    <div class="onboard-card" id="onboard-1">
+      <div class="onboard-logo">BAZZR</div>
+      <div class="onboard-step">Step 1 of 3 — Welcome</div>
+      <div class="step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="onboard-title">List your store on Mysore's discovery platform.</div>
+      <div class="onboard-desc">Thousands of shoppers looking for your kind of store — they just don't know you exist yet. BAZZR puts you in front of them.</div>
+      <div class="free-highlight">
+        <div class="free-highlight-title">Free for your first month — no card needed</div>
+        <div class="free-highlight-desc">Full access to catalog, offers, and shopper intent data. No commitment. Cancel anytime after trial.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Store name</label>
+        <input class="form-input" type="text" placeholder="e.g. Bacha Pride" value="Bacha Pride">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your name</label>
+        <input class="form-input" type="text" placeholder="Owner's name" value="Mohammed Iqbal">
+      </div>
+      <div class="onboard-nav">
+        <span style="font-size:0.78rem;color:var(--mid);">Already have an account? <span style="color:var(--accent);cursor:pointer;">Sign in</span></span>
+        <button class="btn btn-primary" onclick="goStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <div class="onboard-card" id="onboard-2" style="display:none;">
+      <div class="onboard-logo">BAZZR</div>
+      <div class="onboard-step">Step 2 of 3 — Store details</div>
+      <div class="step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="onboard-title">Tell us about your store.</div>
+      <div class="onboard-desc">This is what shoppers see when they discover you on BAZZR. Keep it clear and honest.</div>
+      <div class="form-group">
+        <label class="form-label">Category (select all that apply)</label>
+        <div class="category-tags">
+          <div class="cat-tag">Ethnic ✓</div>
+          <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Streetwear</div>
+          <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Fusion</div>
+          <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Formals</div>
+          <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Accessories</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Area / Locality in Mysore</label>
+        <input class="form-input" type="text" placeholder="e.g. Saraswathipuram" value="Saraswathipuram">
+      </div>
+      <div class="form-group">
+        <label class="form-label">WhatsApp number (for customer DMs)</label>
+        <input class="form-input" type="text" placeholder="+91 98XXX XXXXX" value="+91 98440 11234">
+      </div>
+      <div class="form-group">
+        <label class="form-label">One line about your store (max 80 chars)</label>
+        <input class="form-input" type="text" placeholder="Mysore's go-to for premium ethnic wear" value="Mysore's finest ethnic and bridal collection">
+      </div>
+      <div class="onboard-nav">
+        <button class="btn btn-outline" onclick="goStep(1)">← Back</button>
+        <button class="btn btn-primary" onclick="goStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <div class="onboard-card" id="onboard-3" style="display:none;">
+      <div class="onboard-logo">BAZZR</div>
+      <div class="onboard-step">Step 3 of 3 — You're ready</div>
+      <div class="step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div class="onboard-title">Bacha Pride is live on BAZZR. ✓</div>
+      <div class="onboard-desc">Your store page is now visible to shoppers in Mysore. Next step — add your first offers and catalog photos. Takes less than 10 minutes.</div>
+      <div class="free-highlight">
+        <div class="free-highlight-title">Your free trial is active — 30 days</div>
+        <div class="free-highlight-desc">All features unlocked including catalog uploads, offer management, and shopper intent dashboard. We'll remind you before the trial ends.</div>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-direction:column;">
+        <button class="btn btn-primary" style="width:100%; padding:0.7rem;" onclick="enterDashboard()">Go to my dashboard →</button>
+        <button class="btn btn-outline" style="width:100%; padding:0.65rem;" onclick="showToast('Preview link copied!')">Copy my store link to share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DASHBOARD (hidden until onboarding done) -->
+<div id="dashboardApp" style="display:none; width:100%; min-height:100vh;">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">BAZZR</div>
+      <div class="logo-sub">Store Partner</div>
+    </div>
+    <div class="store-badge">
+      <div class="store-badge-name">Bacha Pride</div>
+      <div class="store-badge-tag">Ethnic · Saraswathipuram</div>
+    </div>
+    <div class="trial-banner">⏳ Free trial — 23 days remaining<br>No action needed yet.</div>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.9"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.9"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.9"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('intents', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Shopper Signals
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">My Store</div>
+      <div class="nav-item" onclick="showPage('offers', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" stroke="currentColor" stroke-width="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h4M8 6v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Offers
+      </div>
+      <div class="nav-item" onclick="showPage('catalog', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="8" width="6" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="11" width="6" height="4" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+        Catalog
+      </div>
+      <div class="nav-item" onclick="showPage('drops', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1v8M8 9l-3-3M8 9l3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Drop Calendar
+      </div>
+      <div class="nav-item" onclick="showPage('notify', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1a5 5 0 00-5 5v3l-1.5 2.5h13L13 9V6a5 5 0 00-5-5z" stroke="currentColor" stroke-width="1.5"/><path d="M6 13a2 2 0 004 0" stroke="currentColor" stroke-width="1.5"/></svg>
+        Send Alert
+        <span style="background:var(--accent2);color:white;font-size:0.6rem;border-radius:1rem;padding:0.1rem 0.4rem;margin-left:auto;">Pro</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Account</div>
+      <div class="nav-item" onclick="showPage('settings', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M2.93 2.93l1.06 1.06M12.01 12.01l1.06 1.06M2.93 13.07l1.06-1.06M12.01 3.99l1.06-1.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Settings
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="plan-chip" onclick="showToast('Upgrade available after trial ends — starts ₹1,499/mo')">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
+        Free Trial Active
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" onclick="showToast('Preview opened in new tab!')">Preview my page ↗</button>
+        <button class="btn btn-primary" onclick="showModal('addOffer')">+ Add Offer</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card highlight">
+          <div class="stat-label">Visit Intents — 7 days</div>
+          <div class="stat-value">24</div>
+          <div class="stat-change">↑ 8 more than last week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Wishlist Saves</div>
+          <div class="stat-value">41</div>
+          <div class="stat-change">↑ 12 new this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Offer Views</div>
+          <div class="stat-value">318</div>
+          <div class="stat-change">Across 3 active offers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Alert Subscribers</div>
+          <div class="stat-value">67</div>
+          <div class="stat-change">People who want your updates</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            Live shopper signals
+            <span class="card-title-link" onclick="showPage('intents', document.querySelector('[onclick*=intents]'))">See all →</span>
+          </div>
+          <div class="intent-item">
+            <div class="intent-dot"></div>
+            <div class="intent-text">Someone is planning to visit your store</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">2m ago</span></div>
+          </div>
+          <div class="intent-item">
+            <div class="intent-dot save"></div>
+            <div class="intent-text">Your Eid Lehenga photo was saved</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-save">Saved</span><span class="intent-time">11m ago</span></div>
+          </div>
+          <div class="intent-item">
+            <div class="intent-dot alert"></div>
+            <div class="intent-text">New subscriber for your offer alerts</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-alert">Alert</span><span class="intent-time">34m ago</span></div>
+          </div>
+          <div class="intent-item">
+            <div class="intent-dot"></div>
+            <div class="intent-text">Someone is planning to visit your store</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">1h ago</span></div>
+          </div>
+          <div class="intent-item">
+            <div class="intent-dot save"></div>
+            <div class="intent-text">Your Anarkali Set was saved to wishlist</div>
+            <div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-save">Saved</span><span class="intent-time">2h ago</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Most viewed catalog items</div>
+          <div class="intent-item">
+            <span style="font-size:1.4rem;">🥻</span>
+            <div class="intent-text" style="margin-left:0.6rem;">Eid Lehenga Collection</div>
+            <div style="font-weight:600;color:var(--accent);font-size:0.82rem;">84 taps</div>
+          </div>
+          <div class="intent-item">
+            <span style="font-size:1.4rem;">👘</span>
+            <div class="intent-text" style="margin-left:0.6rem;">Kanjivaram Saree</div>
+            <div style="font-weight:600;color:var(--accent);font-size:0.82rem;">61 taps</div>
+          </div>
+          <div class="intent-item">
+            <span style="font-size:1.4rem;">👗</span>
+            <div class="intent-text" style="margin-left:0.6rem;">Anarkali Set — Peacock Blue</div>
+            <div style="font-weight:600;color:var(--accent);font-size:0.82rem;">45 taps</div>
+          </div>
+          <div class="intent-item">
+            <span style="font-size:1.4rem;">🧣</span>
+            <div class="intent-text" style="margin-left:0.6rem;">Embroidered Dupatta</div>
+            <div style="font-weight:600;color:var(--accent);font-size:0.82rem;">33 taps</div>
+          </div>
+          <div class="intent-item">
+            <span style="font-size:1.4rem;">👒</span>
+            <div class="intent-text" style="margin-left:0.6rem;">Palazzo Set — Festive</div>
+            <div style="font-weight:600;color:var(--accent);font-size:0.82rem;">28 taps</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-title">Active offers performance</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+          <div style="background:var(--bg);border-radius:8px;padding:0.9rem;">
+            <div style="font-size:0.72rem;color:var(--mid);margin-bottom:0.3rem;">Spend ₹10,000 → ₹1,000 off</div>
+            <div style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;color:var(--accent);">142</div>
+            <div style="font-size:0.7rem;color:var(--mid);">views this week</div>
+          </div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.9rem;">
+            <div style="font-size:0.72rem;color:var(--mid);margin-bottom:0.3rem;">Spend ₹30,000 → 30% off</div>
+            <div style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;color:var(--accent);">98</div>
+            <div style="font-size:0.7rem;color:var(--mid);">views this week</div>
+          </div>
+          <div style="background:var(--bg);border-radius:8px;padding:0.9rem;">
+            <div style="font-size:0.72rem;color:var(--mid);margin-bottom:0.3rem;">Eid Collection — New arrivals</div>
+            <div style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:700;color:var(--accent);">78</div>
+            <div style="font-size:0.7rem;color:var(--mid);">views this week</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOPPER SIGNALS PAGE -->
+    <div class="page" id="page-intents">
+      <div class="section-title">All shopper signals</div>
+      <div style="display:flex;gap:0.6rem;margin-bottom:1.2rem;">
+        <button class="btn btn-primary" style="font-size:0.75rem;padding:0.4rem 0.9rem;">All</button>
+        <button class="btn btn-outline" style="font-size:0.75rem;padding:0.4rem 0.9rem;" onclick="showToast('Filter: Visit Intents')">Visiting</button>
+        <button class="btn btn-outline" style="font-size:0.75rem;padding:0.4rem 0.9rem;" onclick="showToast('Filter: Wishlist Saves')">Wishlist</button>
+        <button class="btn btn-outline" style="font-size:0.75rem;padding:0.4rem 0.9rem;" onclick="showToast('Filter: Alert Subscribers')">Alerts</button>
+      </div>
+      <div class="card">
+        <div class="intent-item"><div class="intent-dot"></div><div class="intent-text">Someone is planning to visit your store</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">2m ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot save"></div><div class="intent-text">Eid Lehenga photo saved to wishlist</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-save">Saved</span><span class="intent-time">11m ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot alert"></div><div class="intent-text">New subscriber for your offer alerts</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-alert">Alert</span><span class="intent-time">34m ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot"></div><div class="intent-text">Someone is planning to visit your store</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">1h ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot save"></div><div class="intent-text">Anarkali Set saved to wishlist</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-save">Saved</span><span class="intent-time">2h ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot alert"></div><div class="intent-text">New subscriber for your offer alerts</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-alert">Alert</span><span class="intent-time">3h ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot"></div><div class="intent-text">Someone is planning to visit your store</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">4h ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot save"></div><div class="intent-text">Kanjivaram Saree saved to wishlist</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-save">Saved</span><span class="intent-time">5h ago</span></div></div>
+        <div class="intent-item"><div class="intent-dot"></div><div class="intent-text">Someone is planning to visit your store</div><div style="display:flex;align-items:center;gap:0.5rem;"><span class="intent-type it-visit">Visiting</span><span class="intent-time">Yesterday</span></div></div>
+      </div>
+    </div>
+
+    <!-- OFFERS PAGE -->
+    <div class="page" id="page-offers">
+      <div class="section-title">Your active offers</div>
+      <div class="offers-list">
+        <div class="offer-row">
+          <div class="offer-info">
+            <div class="offer-title">Spend ₹10,000 → get ₹1,000 off</div>
+            <div class="offer-meta">Expires 20 May 2025 · 142 views</div>
+          </div>
+          <span class="offer-badge-status ob-live">Live</span>
+          <div class="offer-actions"><button class="icon-btn" onclick="showToast('Offer editing coming in MVP!')">Edit</button><button class="icon-btn" onclick="showToast('Offer removed')">Remove</button></div>
+        </div>
+        <div class="offer-row">
+          <div class="offer-info">
+            <div class="offer-title">Spend ₹30,000 → 30% off everything</div>
+            <div class="offer-meta">Expires 20 May 2025 · 98 views</div>
+          </div>
+          <span class="offer-badge-status ob-live">Live</span>
+          <div class="offer-actions"><button class="icon-btn" onclick="showToast('Offer editing coming in MVP!')">Edit</button><button class="icon-btn" onclick="showToast('Offer removed')">Remove</button></div>
+        </div>
+        <div class="offer-row">
+          <div class="offer-info">
+            <div class="offer-title">Eid Collection — New arrivals this week</div>
+            <div class="offer-meta">No expiry set · 78 views</div>
+          </div>
+          <span class="offer-badge-status ob-live">Live</span>
+          <div class="offer-actions"><button class="icon-btn" onclick="showToast('Offer editing coming in MVP!')">Edit</button><button class="icon-btn" onclick="showToast('Offer removed')">Remove</button></div>
+        </div>
+        <div class="offer-row" style="opacity:0.55;">
+          <div class="offer-info">
+            <div class="offer-title">Clearance — old season sarees upto 50% off</div>
+            <div class="offer-meta">Expired 5 April · 204 views total</div>
+          </div>
+          <span class="offer-badge-status ob-exp">Ended</span>
+          <div class="offer-actions"><button class="icon-btn" onclick="showToast('Offer re-activated!')">Re-run</button></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('addOffer')">+ Add new offer</button>
+    </div>
+
+    <!-- CATALOG PAGE -->
+    <div class="page" id="page-catalog">
+      <div class="catalog-toolbar">
+        <div>
+          <div class="section-title" style="margin-bottom:0.2rem;">Catalog photos</div>
+          <div class="sku-count">8 / 20 photos used (Free tier) &nbsp;·&nbsp; Upload up to 12 more</div>
+          <div class="sku-bar" style="width:180px;margin-top:0.4rem;"><div class="sku-bar-fill" style="width:40%;"></div></div>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Photo upload opens in MVP!')">+ Upload photos</button>
+      </div>
+      <div class="catalog-grid-view">
+        <div class="catalog-thumb"><div class="thumb-emoji">🥻</div><div class="thumb-label">Eid Lehenga</div><div class="thumb-price">₹8,500+</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">👘</div><div class="thumb-label">Kanjivaram Saree</div><div class="thumb-price">₹4,200+</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">👗</div><div class="thumb-label">Anarkali Set</div><div class="thumb-price">₹6,500</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">🧣</div><div class="thumb-label">Embr. Dupatta</div><div class="thumb-price">₹1,100</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">👒</div><div class="thumb-label">Palazzo Set</div><div class="thumb-price">₹3,300</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">👚</div><div class="thumb-label">Kurta Set</div><div class="thumb-price">₹2,800</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">🪷</div><div class="thumb-label">Bridal Dupatta</div><div class="thumb-price">₹2,200</div></div>
+        <div class="catalog-thumb"><div class="thumb-emoji">👜</div><div class="thumb-label">Potli Bag</div><div class="thumb-price">₹850</div></div>
+        <div class="catalog-thumb upload-thumb" onclick="showToast('Upload photos from your phone or computer!')">
+          <div class="upload-icon">＋</div>
+          <div class="upload-label">Add photo</div>
+        </div>
+      </div>
+      <div style="background:var(--accent-light);border-radius:10px;padding:0.9rem 1.1rem;max-width:480px;">
+        <div style="font-weight:600;font-size:0.82rem;color:var(--accent);margin-bottom:0.25rem;">Tip: More photos = more intent signals</div>
+        <div style="font-size:0.75rem;color:#5A8A72;line-height:1.5;">Stores with 20+ catalog photos get 3× more wishlist saves and visit intents than stores with fewer than 10. Add your best products first.</div>
+      </div>
+    </div>
+
+    <!-- DROPS PAGE -->
+    <div class="page" id="page-drops">
+      <div class="section-title">Drop Calendar</div>
+      <div class="drop-card">
+        <div class="drop-header">
+          <div>
+            <div class="drop-name">Eid Bridal Collection Drop</div>
+            <div style="font-size:0.75rem;color:var(--mid);margin-top:0.2rem;">67 shoppers subscribed to this alert</div>
+          </div>
+          <div class="drop-date-badge">May 10, 2025</div>
+        </div>
+        <div class="drop-desc">New lehengas, bridal sarees, and jewellery sets arriving in-store. Limited pieces. Shoppers who follow get notified first.</div>
+        <div class="countdown" id="countdown">
+          <div class="count-block"><div class="count-num" id="cd-d">15</div><div class="count-unit">Days</div></div>
+          <div class="count-block"><div class="count-num" id="cd-h">08</div><div class="count-unit">Hours</div></div>
+          <div class="count-block"><div class="count-num" id="cd-m">42</div><div class="count-unit">Mins</div></div>
+          <div class="count-block"><div class="count-num" id="cd-s">11</div><div class="count-unit">Secs</div></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="showModal('addDrop')">+ Schedule a drop</button>
+    </div>
+
+    <!-- SEND ALERT PAGE -->
+    <div class="page" id="page-notify">
+      <div class="section-title">Send an alert to your subscribers</div>
+      <div style="background:var(--warn-light);border:1px solid #EDD89A;border-radius:10px;padding:0.8rem 1.1rem;margin-bottom:1.2rem;font-size:0.8rem;color:var(--warn);line-height:1.5;">
+        <strong>Available on Spotlight and Amplify plans.</strong> Upgrade after your free trial to send WhatsApp and push alerts directly to your subscribers.
+      </div>
+      <div class="notif-compose" style="opacity:0.6;pointer-events:none;">
+        <div style="font-size:0.82rem;font-weight:500;margin-bottom:0.3rem;">Message to subscribers</div>
+        <div style="font-size:0.75rem;color:var(--mid);margin-bottom:0.6rem;">This will be sent via WhatsApp to all 67 subscribers</div>
+        <textarea class="notif-textarea" placeholder="E.g. New stock just arrived — Eid lehengas in store this weekend. Come visit us at Saraswathipuram!"></textarea>
+        <div class="notif-meta">
+          <span class="notif-reach">Reaching <strong>67 subscribers</strong></span>
+          <button class="btn btn-primary" style="opacity:0.5;">Send alert</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Upgrade options will be available after your trial ends!')">Upgrade to send alerts →</button>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="section-title">Store settings</div>
+      <div class="settings-form">
+        <div class="form-group">
+          <label class="form-label">Store name</label>
+          <input class="form-input" type="text" value="Bacha Pride">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Area / Locality</label>
+            <input class="form-input" type="text" value="Saraswathipuram">
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-input" type="text" value="Mysore">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Store bio (max 80 chars)</label>
+          <input class="form-input" type="text" value="Mysore's finest ethnic and bridal collection">
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp number</label>
+          <input class="form-input" type="text" value="+91 98440 11234">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Open hours</label>
+          <input class="form-input" type="text" value="Mon–Sat, 10am–8pm">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <div class="category-tags">
+            <div class="cat-tag">Ethnic ✓</div>
+            <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Fusion</div>
+            <div class="cat-tag" style="background:var(--bg);color:var(--mid);border-color:var(--border);">Bridal</div>
+          </div>
+        </div>
+        <div class="save-row">
+          <button class="btn btn-outline">Discard</button>
+          <button class="btn btn-primary" onclick="showToast('Settings saved!')">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD OFFER MODAL -->
+<div class="modal-wrap" id="modal-addOffer">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>Add a new offer</h3>
+    <p class="modal-sub">This will appear live on your BAZZR store page immediately.</p>
+    <div class="form-group">
+      <label class="form-label">Offer title</label>
+      <input class="form-input" type="text" placeholder="e.g. Spend ₹10,000 → get ₹1,000 off">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Discount type</label>
+        <select class="form-input"><option>Flat amount off</option><option>Percentage off</option><option>Buy X Get Y</option><option>Custom</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Offer expires</label>
+        <input class="form-input" type="date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('addOffer')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addOffer');showToast('Offer is now live on your store page!')">Go Live →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD DROP MODAL -->
+<div class="modal-wrap" id="modal-addDrop">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>Schedule a drop</h3>
+    <p class="modal-sub">Subscribed shoppers get notified automatically on the drop date.</p>
+    <div class="form-group">
+      <label class="form-label">Drop name</label>
+      <input class="form-input" type="text" placeholder="e.g. Summer Fusion Collection">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Drop date</label>
+      <input class="form-input" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Short description</label>
+      <input class="form-input" type="text" placeholder="What's coming in?">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('addDrop')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('addDrop');showToast('Drop scheduled! Subscribers will be notified on the day.')">Schedule →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function goStep(n) {
+    [1,2,3].forEach(i => { const el = document.getElementById('onboard-'+i); if(el) el.style.display = i===n ? 'block' : 'none'; });
+  }
+  function enterDashboard() {
+    document.getElementById('onboardFlow').style.display = 'none';
+    document.getElementById('dashboardApp').style.display = 'flex';
+    startCountdown();
+  }
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    if(el) el.classList.add('active');
+    const titles = {dashboard:'Dashboard', intents:'Shopper Signals', offers:'Offers', catalog:'Catalog', drops:'Drop Calendar', notify:'Send Alert', settings:'Settings'};
+    document.getElementById('pageTitle').textContent = titles[id] || id;
+  }
+  function showModal(id) {
+    document.getElementById('modal-'+id).classList.add('open');
+    document.getElementById('modal-'+id).onclick = function(e){ if(e.target===this) closeModal(id); };
+  }
+  function closeModal(id) { document.getElementById('modal-'+id).classList.remove('open'); }
+  let toastT;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2800);
+  }
+  function startCountdown() {
+    let secs = 15*86400 + 8*3600 + 42*60 + 11;
+    function tick() {
+      const d=Math.floor(secs/86400), h=Math.floor((secs%86400)/3600), m=Math.floor((secs%3600)/60), s=secs%60;
+      const el = id => document.getElementById(id);
+      if(el('cd-d')) { el('cd-d').textContent=String(d).padStart(2,'0'); el('cd-h').textContent=String(h).padStart(2,'0'); el('cd-m').textContent=String(m).padStart(2,'0'); el('cd-s').textContent=String(s).padStart(2,'0'); }
+      secs--; if(secs<0) secs=0;
+    }
+    tick(); setInterval(tick, 1000);
+  }
+</script>
+</body>
+</html>
