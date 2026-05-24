@@ -24,27 +24,27 @@ export function PublicNav() {
 
         <ul className="hidden flex-1 items-center justify-center gap-8 text-[0.88rem] font-medium tracking-tight text-white/[0.92] md:gap-10 md:flex">
           {[
-            ["#discover", "Discover"],
-            ["#stores", "Stores"],
-            ["#offers", "Offers"],
+            ["/discover", "Discover"],
+            ["/discover#offers", "Offers"],
+            ["/account/wishlist", "Wishlist"],
           ].map(([href, label]) => (
             <li key={href}>
-              <a
+              <Link
                 href={href}
                 className="relative transition-colors after:absolute after:-bottom-1 after:left-0 after:h-[2px] after:w-0 after:rounded-full after:bg-[var(--brand-lime)] after:transition-all hover:after:w-full hover:text-white"
               >
                 {label}
-              </a>
+              </Link>
             </li>
           ))}
         </ul>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <Link
-            href="/login"
+            href="/account/profile"
             className="rounded-full px-3 py-2 text-[0.82rem] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:text-[0.86rem]"
           >
-            Sign in
+            Account
           </Link>
           <Link href="/dashboard">
             <motion.span

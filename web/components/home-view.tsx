@@ -5,9 +5,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Eye, MapPin, Search, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { useMemo, useState } from "react";
-import { apiGet } from "@/lib/api";
 import type { Banner, StoreCard } from "@/lib/types";
+import { TRENDING_COLLECTIONS } from "@/data/mock";
 import { PublicNav } from "@/components/public-nav";
+import { PublicFooter } from "@/components/public-footer";
 import { StorePreviewDrawer } from "@/components/store-preview-drawer";
 import { useToast } from "@/components/toast-context";
 import { easeOut, springSoft, useReducedMotionFlag } from "@/lib/motion-pref";
@@ -63,7 +64,7 @@ export function HomeView({
 }) {
   const toast = useToast();
   const reduce = useReducedMotionFlag();
-  const [stores, setStores] = useState(initialStores);
+  const [stores] = useState(initialStores);
   const [banners] = useState(initialBanners);
   const [cat, setCat] = useState("All");
   const [query, setQuery] = useState("");
@@ -87,16 +88,10 @@ export function HomeView({
   }, [stores, cat, query, sort]);
 
   async function triggerSearch() {
-    try {
-      const params = new URLSearchParams();
-      if (query.trim()) params.set("q", query.trim());
-      if (cat !== "All") params.set("category", cat);
-      const data = await apiGet<{ stores: StoreCard[] }>(`/v1/stores?${params}`);
-      setStores(data.stores);
-      toast.show("Results refreshed.");
-    } catch {
-      toast.show("Unable to reach API — check backend.");
-    }
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (cat !== "All") params.set("category", cat);
+    window.location.href = `/discover?${params}`;
   }
 
   return (
@@ -107,7 +102,7 @@ export function HomeView({
         <div className="mesh-blob mesh-blob-a pointer-events-none" aria-hidden />
         <div className="mesh-blob mesh-blob-b pointer-events-none" aria-hidden />
         <div className="mesh-blob mesh-blob-c pointer-events-none" aria-hidden />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/50 via-transparent to-[#fafafa]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-[#0a0a0a]" />
 
         <div className="relative mx-auto grid max-w-[1220px] gap-14 px-5 pb-16 pt-12 md:grid-cols-[minmax(0,1.12fr)_minmax(280px,0.72fr)] md:gap-16 md:px-10 md:pb-24 md:pt-14 lg:gap-20">
           <motion.div
@@ -152,11 +147,11 @@ export function HomeView({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 text-[0.78rem] text-[var(--soft)]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-white/80 px-3 py-1.5 font-medium text-[var(--muted)] shadow-sm backdrop-blur-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-white/60 shadow-sm backdrop-blur-sm">
                 <ShieldCheck className="size-3.5 text-emerald-700/80" strokeWidth={2} />
                 Partner stores vetted
               </span>
-              <span className="rounded-full border border-[var(--hairline)] bg-white/80 px-3 py-1.5 font-medium shadow-sm backdrop-blur-sm">
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-white/60 shadow-sm backdrop-blur-sm">
                 Live in Mysore · Expanding soon
               </span>
             </div>
@@ -191,15 +186,15 @@ export function HomeView({
             transition={reduce ? { duration: 0 } : { ...springSoft, delay: 0.06 }}
             className="relative flex flex-col justify-center"
           >
-            <div className="relative overflow-hidden rounded-[var(--radius-xl)] border border-[var(--hairline)] bg-white/75 p-6 shadow-[var(--shadow-lift)] backdrop-blur-xl md:p-8">
+            <div className="relative overflow-hidden rounded-[var(--radius-xl)] border border-white/10 bg-[#141414]/90 p-6 shadow-[var(--shadow-lift)] backdrop-blur-xl md:p-8">
               <div className="absolute -right-8 -top-8 size-32 rounded-full bg-[var(--brand-lime)]/15 blur-2xl" />
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[var(--soft)]">
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[var(--brand-lime)]">
                 This week on BAZZR
               </p>
-              <p className="mt-4 text-2xl font-bold leading-snug tracking-tight text-[var(--ink)] [font-family:var(--font-syne)]">
+              <p className="mt-4 text-2xl font-bold leading-snug tracking-tight text-white [font-family:var(--font-syne)]">
                 New drops mapped to real aisles — not warehouses.
               </p>
-              <ul className="mt-8 space-y-4 text-[0.88rem] text-[var(--muted)]">
+              <ul className="mt-8 space-y-4 text-[0.88rem] text-white/65">
                 {[
                   "Intent signals routed to stores in real time.",
                   "No cart noise — browse, DM, walk in.",
@@ -213,7 +208,7 @@ export function HomeView({
               </ul>
               <Link
                 href="#stores"
-                className="group mt-10 inline-flex items-center gap-2 text-[0.86rem] font-semibold text-[var(--ink)] hover:underline"
+                className="group mt-10 inline-flex items-center gap-2 text-[0.86rem] font-semibold text-[var(--brand-lime)] hover:underline"
               >
                 Explore stores
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
@@ -227,16 +222,16 @@ export function HomeView({
       <section className="mx-auto max-w-[1220px] px-5 pb-20 md:px-10" id="offers">
         <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-[1.35rem] font-bold tracking-tight text-[var(--ink)] [font-family:var(--font-syne)] md:text-[1.5rem]">
+            <h2 className="text-[1.35rem] font-bold tracking-tight text-white [font-family:var(--font-syne)] md:text-[1.5rem]">
               Live offers
             </h2>
-            <p className="mt-2 max-w-md text-[0.9rem] text-[var(--muted)]">
+            <p className="mt-2 max-w-md text-[0.9rem] text-white/50">
               Rotating windows from stores with active promos — urgency sorted by expiry in the API.
             </p>
           </div>
           <button
             type="button"
-            className="self-start text-[0.84rem] font-medium text-[var(--soft)] underline decoration-[var(--hairline)] underline-offset-[6px] transition-colors hover:text-[var(--ink)]"
+            className="self-start text-[0.84rem] font-medium text-white/45 underline decoration-white/15 underline-offset-[6px] transition-colors hover:text-white"
           >
             See all →
           </button>
@@ -289,10 +284,10 @@ export function HomeView({
       <section className="mx-auto max-w-[1220px] px-5 pb-12 md:px-10" id="stores">
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="text-[1.35rem] font-bold tracking-tight text-[var(--ink)] [font-family:var(--font-syne)] md:text-[1.5rem]">
+            <h2 className="text-[1.35rem] font-bold tracking-tight text-white [font-family:var(--font-syne)] md:text-[1.5rem]">
               Stores near you
             </h2>
-            <p className="mt-2 max-w-xl text-[0.9rem] text-[var(--muted)]">
+            <p className="mt-2 max-w-xl text-[0.9rem] text-white/50">
               Premium cards, tactile hovers — tap quick view without leaving discovery.
             </p>
           </div>
@@ -304,7 +299,7 @@ export function HomeView({
               id="sort-stores"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-[var(--radius-pill)] border border-[var(--hairline)] bg-white px-4 py-2.5 text-[0.82rem] font-semibold text-[var(--ink)] shadow-sm outline-none transition-shadow focus:ring-2 focus:ring-[var(--brand-lime)]/50"
+              className="rounded-[var(--radius-pill)] border border-white/10 bg-white/5 px-4 py-2.5 text-[0.82rem] font-semibold text-white shadow-sm outline-none transition-shadow focus:ring-2 focus:ring-[var(--brand-lime)]/50"
             >
               <option value="featured">Featured order</option>
               <option value="az">Name A–Z</option>
@@ -312,7 +307,7 @@ export function HomeView({
             </select>
             <button
               type="button"
-              className="text-[0.84rem] font-medium text-[var(--soft)] underline decoration-[var(--hairline)] underline-offset-[6px] transition-colors hover:text-[var(--ink)]"
+              className="text-[0.84rem] font-medium text-white/45 underline decoration-white/15 underline-offset-[6px] transition-colors hover:text-white"
               onClick={() => toast.show("More stores joining soon on BAZZR.")}
             >
               View all stores →
@@ -323,7 +318,7 @@ export function HomeView({
         {filtered.length === 0 && stores.length === 0 && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(258px,1fr))] gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--hairline)] bg-white p-5 shadow-[var(--shadow-soft)]">
+              <div key={i} className="overflow-hidden rounded-[var(--radius-lg)] border border-white/8 bg-[#141414] p-5 shadow-[var(--shadow-soft)]">
                 <Skeleton className="aspect-[16/11] w-full rounded-[var(--radius-md)]" />
                 <Skeleton className="mt-5 h-5 w-3/5" />
                 <Skeleton className="mt-3 h-3 w-full" />
@@ -348,7 +343,7 @@ export function HomeView({
                 >
                   <Link
                     href={`/stores/${s.slug}`}
-                    className="relative block overflow-hidden rounded-[var(--radius-lg)] border border-[var(--hairline)] bg-white shadow-[var(--shadow-soft)] ring-0 transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[var(--shadow-lift)]"
+                    className="relative block overflow-hidden rounded-[var(--radius-lg)] border border-white/[0.08] bg-[#141414] shadow-[var(--shadow-soft)] ring-0 transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-[var(--shadow-lift)]"
                   >
                     <div className="relative aspect-[16/10.5] overflow-hidden bg-gradient-to-br from-neutral-900 via-neutral-800 to-neutral-950">
                       {s.cover_url ? (
@@ -365,20 +360,20 @@ export function HomeView({
                     </div>
                     <div className="space-y-3 px-6 pb-6 pt-5">
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-[1.05rem] font-bold leading-tight text-[var(--ink)] [font-family:var(--font-syne)]">
+                        <h3 className="text-[1.05rem] font-bold leading-tight text-white [font-family:var(--font-syne)]">
                           {s.name}
                         </h3>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[0.78rem] text-[var(--soft)]">
+                      <div className="flex flex-wrap items-center gap-2 text-[0.78rem] text-white/50">
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="size-3.5 opacity-80" strokeWidth={2} />
                           {s.location}
                         </span>
-                        <span className="rounded-[var(--radius-pill)] bg-[var(--brand-lime)]/25 px-2.5 py-0.5 text-[0.66rem] font-bold uppercase tracking-wide text-[var(--ink)]">
+                        <span className="rounded-[var(--radius-pill)] bg-[var(--brand-lime)]/20 px-2.5 py-0.5 text-[0.66rem] font-bold uppercase tracking-wide text-[var(--brand-lime)]">
                           {s.categories?.[0]}
                         </span>
                       </div>
-                      <p className="line-clamp-2 text-[0.82rem] leading-relaxed text-[var(--muted)]">{s.bio}</p>
+                      <p className="line-clamp-2 text-[0.82rem] leading-relaxed text-white/55">{s.bio}</p>
                       {topOffer && (
                         <div className="inline-flex w-fit items-center rounded-[var(--radius-pill)] border border-[var(--brand-coral)]/25 bg-[var(--brand-coral)]/8 px-3 py-1.5 text-[0.72rem] font-semibold text-[var(--brand-coral)]">
                           {topOffer.title}
@@ -405,11 +400,40 @@ export function HomeView({
         </motion.div>
       </section>
 
+      {/* Trending collections */}
+      <section className="mx-auto max-w-[1220px] px-5 pb-20 md:px-10">
+        <h2 className="text-[1.35rem] font-bold tracking-tight text-white [font-family:var(--font-syne)] md:text-[1.5rem]">
+          Trending collections
+        </h2>
+        <p className="mt-2 text-[0.9rem] text-white/50">Curated edits from Mysore&apos;s best storefronts.</p>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {TRENDING_COLLECTIONS.map((c, i) => (
+            <motion.div
+              key={c.id}
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: reduce ? 0 : i * 0.08 }}
+              className="group relative overflow-hidden rounded-2xl border border-white/8"
+            >
+              <div className="relative aspect-[16/10]">
+                <Image src={c.image} alt="" fill className="object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute bottom-0 p-6">
+                  <p className="text-xl font-bold text-white [font-family:var(--font-syne)]">{c.title}</p>
+                  <p className="mt-1 text-sm text-white/60">{c.subtitle} · {c.count} pieces</p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
       {/* Testimonials */}
-      <section className="border-t border-[var(--hairline)] bg-gradient-to-b from-white to-neutral-50/80 py-20 md:py-28">
+      <section className="border-t border-white/[0.08] bg-[#080808] py-20 md:py-28">
         <div className="mx-auto max-w-[1220px] px-5 md:px-10">
           <div className="mb-12 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <h2 className="text-[1.35rem] font-bold tracking-tight text-[var(--ink)] [font-family:var(--font-syne)] md:text-[1.5rem]">
+            <h2 className="text-[1.35rem] font-bold tracking-tight text-white [font-family:var(--font-syne)] md:text-[1.5rem]">
               Trusted by shop floors
             </h2>
             <div className="flex items-center gap-1 text-amber-500">
@@ -427,12 +451,12 @@ export function HomeView({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: reduce ? 0 : i * 0.08, duration: 0.45, ease: easeOut }}
-                className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--hairline)] bg-white/90 p-8 shadow-[var(--shadow-soft)] backdrop-blur-sm"
+                className="flex h-full flex-col rounded-[var(--radius-lg)] border border-white/8 bg-white/[0.03] p-8 backdrop-blur-sm"
               >
-                <blockquote className="flex-1 text-[0.95rem] leading-relaxed text-[var(--ink)]">
+                <blockquote className="flex-1 text-[0.95rem] leading-relaxed text-white/85">
                   “{t.quote}”
                 </blockquote>
-                <figcaption className="mt-6 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-[var(--soft)]">
+                <figcaption className="mt-6 text-[0.78rem] font-semibold uppercase tracking-[0.08em] text-white/40">
                   {t.name}
                 </figcaption>
               </motion.figure>
@@ -441,9 +465,26 @@ export function HomeView({
         </div>
       </section>
 
-      <footer className="border-t border-[var(--hairline)] py-14 text-center">
-        <p className="text-[0.82rem] text-[var(--soft)]">BAZZR · Mysore · Serenviya Technologies</p>
-      </footer>
+      {/* CTA */}
+      <section className="mx-auto max-w-[1220px] px-5 py-20 md:px-10">
+        <div className="relative overflow-hidden rounded-3xl border border-[var(--brand-lime)]/20 bg-gradient-to-br from-[#141414] to-[#0a0a0a] px-8 py-16 text-center md:px-16">
+          <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-[var(--brand-lime)]/10 blur-3xl" />
+          <h2 className="relative text-3xl font-extrabold text-white [font-family:var(--font-syne)] md:text-4xl">
+            Own a store? Get discovered.
+          </h2>
+          <p className="relative mx-auto mt-4 max-w-lg text-white/55">
+            Join Mysore&apos;s fashion discovery platform — showcase offers, track shopper intent, grow footfall.
+          </p>
+          <Link
+            href="/onboarding"
+            className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-[var(--brand-lime)] px-8 py-3.5 text-sm font-semibold text-[#111] shadow-[0_12px_40px_-12px_rgba(198,255,0,0.5)]"
+          >
+            List your store <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      <PublicFooter />
 
       <StorePreviewDrawer slug={previewSlug} onClose={() => setPreviewSlug(null)} />
     </div>

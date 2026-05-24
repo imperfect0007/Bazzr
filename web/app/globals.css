@@ -28,16 +28,16 @@
 
 .public-shell {
   min-height: 100vh;
-  background: #fafafa;
-  color: #0a0a0a;
+  background: #0a0a0a;
+  color: #fafafa;
   --brand-lime: #c6ff00;
   --brand-coral: #e0632f;
-  --ink: #0a0a0a;
-  --muted: #525252;
-  --soft: #8a8a8a;
-  --charcoal: #1a1a1a;
-  --nav-bar: rgba(26, 26, 26, 0.82);
-  --hairline: rgba(0, 0, 0, 0.06);
+  --ink: #fafafa;
+  --muted: #a3a3a3;
+  --soft: #737373;
+  --charcoal: #141414;
+  --nav-bar: rgba(10, 10, 10, 0.85);
+  --hairline: rgba(255, 255, 255, 0.08);
 }
 
 @media (prefers-color-scheme: dark) {

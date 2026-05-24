@@ -1,0 +1,39 @@
+/* Premium Store Dashboard — dark SaaS */
+.theme-dashboard {
+  --dash-bg: #0d0d0d;
+  --dash-surface: #141414;
+  --dash-surface-elevated: #1a1a1a;
+  --dash-ink: #fafafa;
+  --dash-mid: #8a8a8a;
+  --dash-muted: #525252;
+  --dash-border: rgba(255, 255, 255, 0.08);
+  --dash-accent: #c6ff00;
+  --dash-accent-soft: rgba(198, 255, 0, 0.12);
+  --dash-accent2: #e0632f;
+  --dash-warn: #f59e0b;
+  --dash-warn-soft: rgba(245, 158, 11, 0.12);
+  --dash-success: #10b981;
+  --dash-danger: #ef4444;
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  background: var(--dash-bg);
+  color: var(--dash-ink);
+}
+
+.theme-dashboard .dash-card {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--dash-border);
+  background: var(--dash-surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.theme-dashboard .dash-card-glass {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--dash-border);
+  background: rgba(20, 20, 20, 0.72);
+  backdrop-filter: blur(12px);
+}
+
+.theme-dashboard .dash-glow-lime {
+  box-shadow: 0 0 40px -12px rgba(198, 255, 0, 0.35);
+}

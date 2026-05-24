@@ -8,6 +8,8 @@ export const metadata: Metadata = {
     "Discover boutiques, offers, and visit intent across Mysore's fashion scene.",
 };
 
+import { Providers } from "@/components/providers";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -18,7 +20,7 @@ export default function RootLayout({
       <body
         className={`${fontDm.variable} ${fontSyne.variable} ${fontFraunces.variable} ${fontJakarta.variable} ${fontDm.className} antialiased`}
       >
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

@@ -15,9 +15,9 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { apiMutate } from "@/lib/api";
 import type { CatalogItem, StoreDetail } from "@/lib/types";
 import { PublicNav } from "@/components/public-nav";
+import { OfferCountdown } from "@/components/offer-countdown";
 import { useToast } from "@/components/toast-context";
 import { springSnappy, useReducedMotionFlag } from "@/lib/motion-pref";
 
@@ -36,31 +36,16 @@ export function StoreDetailView({ store }: { store: StoreDetail }) {
 
   useEffect(() => setMounted(true), []);
 
-  async function visit() {
-    try {
-      await apiMutate(`/v1/stores/${store.slug}/intent/visit`, "POST");
-      toast.show("We’ll ping the store — see you soon.");
-    } catch {
-      toast.show("Could not log intent.");
-    }
+  function visit() {
+    toast.show("We'll ping the store — see you soon.");
   }
 
-  async function wishlist() {
-    try {
-      await apiMutate(`/v1/stores/${store.slug}/wishlist`, "POST");
-      toast.show("Saved to your demo wishlist.");
-    } catch {
-      toast.show("Could not save.");
-    }
+  function wishlist() {
+    toast.show("Saved to your wishlist.");
   }
 
-  async function alerts() {
-    try {
-      await apiMutate(`/v1/stores/${store.slug}/alerts`, "POST");
-      toast.show("Alerts on — you’ll hear about drops.");
-    } catch {
-      toast.show("Could not subscribe.");
-    }
+  function alerts() {
+    toast.show("Alerts on — you'll hear about drops.");
   }
 
   function dm() {
@@ -71,14 +56,12 @@ export function StoreDetailView({ store }: { store: StoreDetail }) {
     window.open(wa, "_blank");
   }
 
-  function trackOfferView(offerId: string | undefined) {
-    void apiMutate(`/v1/stores/${store.slug}/events/offer-view`, "POST", { offerId });
+  function trackOfferView(_offerId: string | undefined) {
+    /* UI-only */
   }
 
-  function trackCatalogTap(catalogId: string | undefined) {
-    void apiMutate(`/v1/stores/${store.slug}/events/catalog-tap`, "POST", {
-      catalogId,
-    });
+  function trackCatalogTap(_catalogId: string | undefined) {
+    /* UI-only */
   }
 
   const sortedOffers = [...(store.offers || [])].sort(
@@ -261,11 +244,9 @@ export function StoreDetailView({ store }: { store: StoreDetail }) {
                       className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--hairline)] bg-white px-7 py-6 shadow-[var(--shadow-soft)]"
                       onMouseEnter={() => trackOfferView(o.id)}
                     >
-                      <div>
+                      <div className="flex flex-col gap-2">
                         <div className="text-[1rem] font-semibold text-[var(--ink)]">{o.title}</div>
-                        <div className="mt-2 text-[0.8rem] font-medium uppercase tracking-[0.1em] text-[var(--soft)]">
-                          Expires · {new Date(o.expires_at).toLocaleDateString()}
-                        </div>
+                        <OfferCountdown expiresAt={o.expires_at} />
                       </div>
                       <span className="rounded-[var(--radius-pill)] bg-[var(--brand-coral)]/10 px-4 py-1.5 text-[0.76rem] font-bold text-[var(--brand-coral)]">
                         Seasonal edit

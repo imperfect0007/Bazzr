@@ -34,6 +34,7 @@ const storeNav: NavDef[] = [
   { href: "/dashboard#catalog", label: "Catalog", icon: ImageIcon },
   { href: "/dashboard#drops", label: "Drop calendar", icon: Timer },
   { href: "/dashboard#alerts", label: "Notifications", icon: Megaphone },
+  { href: "/dashboard/subscription", label: "Billing", icon: Sparkles },
   { href: "/dashboard#settings", label: "Storefront", icon: Settings },
 ];
 
